@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Películas QTER PLUS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      margin: 0;
+      background-color: #000000;
+      font-family: 'PT Sans', sans-serif;
+      color: #ffffff;
+    }
+
+    /* === IMAGEN DE FONDO ASEGURADA PARA QUE SE VEA COMPLETA === */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: linear-gradient(rgba(0, 0, 0, 0.80), rgba(0, 0, 0, 0.100)), url('');
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      z-index: -2;
+      opacity: 1 !important;
+    }
+
+    .search-bar {
+      position: fixed;
+      top: 10px;
+      left: 0;
+      width: 100%;
+      background: transparent;
+      border-bottom: none;
+      display: flex;
+      justify-content: center;
+      padding: 5px 15px;
+      z-index: 10001;
+    }
+
+    .search-container {
+      display: flex;
+      width: 90%;
+      max-width: 600px;
+    }
+
+    .search-container input {
+      width: 90%;
+      padding: 5px;
+      border: 1px solid #0a00ff;
+      border-right: none;
+      border-radius: 5px 0 0 5px;
+      background-color: #000000;
+      color: #ffffff;
+      margin: 0;
+    }
+
+    .search-container button {
+      width: 10%;
+      min-width: 60px;
+      padding: 5px;
+      background-color: #0a00ff;
+      border: 1px solid #0a00ff;
+      border-radius: 0 5px 5px 0;
+      color: #ffffff;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    /* === SLIDER: SIN MARGEN SUPERIOR, IMAGEN DEJA VER LA SECCIÓN DE ABAJO === */
+    .slider {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      margin-top: 0;
+    }
+
+    .slider-container {
+      display: flex;
+      transition: transform 1s ease;
+    }
+
+    .slide {
+      flex-shrink: 0;
+      width: 100%;
+      position: relative;
+      cursor: default;
+    }
+
+    .slider img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* === IMAGEN DEL SLIDER: ANCHO COMPLETO Y ALTO QUE DEJA VER ESTRENOS ABAJO === */
+    .slide img.slide-img {
+      width: 100%;
+      height: calc(100vh - 220px);
+      object-fit: cover;
+      display: block;
+    }
+
+    /* === INFO SOBRE LA PORTADA DEL SLIDER === */
+    .slide-info {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 55px 18px 25px;
+      background: linear-gradient(to top, rgba(0,0,0,0.95) 20%, rgba(0,0,0,0.7) 60%, transparent 100%);
+      color: #fff;
+      box-sizing: border-box;
+      cursor: default;
+    }
+
+    .slide-info h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.2;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+      cursor: default;
+    }
+
+    .slide-info .slide-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: #d0d0d0;
+      cursor: default;
+    }
+
+    .slide-info .slide-meta span {
+      background: rgba(255,255,255,0.12);
+      padding: 3px 8px;
+      border-radius: 3px;
+      border-left: 3px solid #0a00ff;
+    }
+
+    .slide-info p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #ffffff;
+      font-weight: 600;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: default;
+    }
+
+    /* === BOTÓN REPRODUCIR (ÚNICO QUE ABRE EL VIDEO) === */
+    .slide-play-btn {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: #ffffff;
+      color: #000000;
+      border: none;
+      padding: 10px 22px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      z-index: 3;
+      font-family: inherit;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .slide-play-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 14px rgba(255,255,255,0.4);
+    }
+    .slide-play-btn:active {
+      transform: scale(0.97);
+    }
+
+    .poster {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 15px;
+      margin-bottom: 0;
+    }
+
+    .poster h4 {
+      margin: 0;
+    }
+
+    .section-line {
+      display: inline-block;
+      width: 6px;
+      height: 24px;
+      background-color: #0a00ff;
+      border-radius: 3px;
+    }
+
+    .scrollmenu {
+      display: flex;
+      overflow-x: auto;
+      padding: 0 10px 10px 10px;
+    }
+
+    .xplus {
+      display: inline-block;
+      text-align: center;
+      margin: 3px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .xplus img {
+      width: 100px;
+      height: 150px;
+      object-fit: cover;
+      border: 1px solid #0a00ff;
+      border-radius: 4px;
+      box-shadow: 0 4px 10px rgba(108, 27, 245, 0.4);
+      transition: box-shadow 0.3s ease;
+    }
+
+    .xplus img:hover {
+      box-shadow: 0 6px 20px rgba(108, 27, 245, 0.6);
+    }
+
+    .xplus .title {
+      color: #ffffff;
+      margin-top: 8px;
+      font-size: 11px;
+      font-weight: bold;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100px;
+    }
+
+    .xplus::after {
+      content: attr(data-year);
+      position: absolute;
+      bottom: 30px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.5);
+      color: white;
+      font-weight: bold;
+      font-size: 12px;
+      padding: 2px 0;
+      border-bottom-left-radius: 4px;
+      border-bottom-right-radius: 4px;
+    }
+
+    /* === FONDO DINÁMICO CON PORTADA SELECCIONADA === */
+    #videoPlayerWrapper {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-image: linear-gradient(rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.9));
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      display: none;
+      flex-direction: column;
+      z-index: 9999;
+    }
+
+    #videoPlayerWrapper:fullscreen,
+    #videoPlayerWrapper:-webkit-full-screen {
+      width: 100vw !important;
+      height: 100vh !important;
+      overflow: hidden !important;
+      background: #000 !important;
+      background-image: none !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+
+    #videoPlayerWrapper:fullscreen > *:not(.video-container),
+    #videoPlayerWrapper:-webkit-full-screen > *:not(.video-container) {
+      display: none !important;
+      visibility: hidden !important;
+    }
+
+    #videoPlayerWrapper:fullscreen .video-container,
+    #videoPlayerWrapper:-webkit-full-screen .video-container {
+      width: 100vw !important;
+      height: 100vh !important;
+      max-height: 100vh !important;
+      flex: 1 1 auto !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      background: #000 !important;
+    }
+
+    #videoPlayerWrapper:fullscreen #videoPlayer,
+    #videoPlayerWrapper:-webkit-full-screen #videoPlayer {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: contain !important;
+    }
+
+    .video-container {
+      position: relative;
+      width: 100%;
+      flex-shrink: 0;
+      background-color: #000;
+    }
+
+    .carga-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: 5;
+      display: none;
+      background: #000;
+    }
+
+    #videoPlayer {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      background: transparent;
+      display: block;
+    }
+
+    .boton-pantalla-completa {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: rgba(0,0,0,0.4);
+      border: none;
+      border-radius: 6px;
+      padding: 8px;
+      cursor: pointer;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .boton-pantalla-completa.visible {
+      opacity: 1 !important;
+    }
+    .boton-pantalla-completa img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+
+    .custom-controls {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      padding: 12px 15px;
+      box-sizing: border-box;
+      background: linear-gradient(to top, rgba(0,0,0,0.85), transparent);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .custom-controls.visible {
+      opacity: 1 !important;
+    }
+
+    .control-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .control-btn img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+
+    .time-text {
+      font-size: 13px;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .progress-bar-container {
+      flex: 1;
+      height: 6px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 3px;
+      cursor: pointer;
+      position: relative;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background-color: #3300ff;
+      border-radius: 3px;
+    }
+
+    #videoInfo {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    #movieTitle {
+      text-align: left;
+      font-size: 30px;
+      margin-bottom: 10px;
+    }
+
+    #movieSynopsis {
+      text-align: justify;
+      font-size: 16px;
+      line-height: 1.6;
+      margin-bottom: 10px;
+      padding-right: 10px;
+      overflow: hidden;
+      color: #ffffff;
+    }
+
+    #toggleSynopsisBtn {
+      background-color: transparent;
+      border: none;
+      color: #0a00ff;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 0 10px 20px;
+      font-size: 14px;
+      display: block;
+    }
+
+    .movie-details-wrapper {
+      display: flex;
+      align-items: flex-start;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    #moviePoster {
+      width: 100px;
+      height: auto;
+      border: 1px solid #0a00ff;
+      border-radius: 6px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .movie-text-info {
+      display: flex;
+      flex-direction: column;
+      font-size: 14px;
+      gap: 6px;
+    }
+
+    .movie-text-info span {
+      color: #ffffff;
+    }
+
+    #searchResults {
+      display: none;
+      flex-direction: column;
+      padding: 80px 15px 20px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: #000000;
+      z-index: 9998;
+      overflow-y: auto;
+      box-sizing: border-box;
+    }
+
+    .searchResultContainer {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 10px;
+      width: 100%;
+    }
+
+    .searchResultItem {
+      text-align: center;
+    }
+
+    .searchResultItem img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border: 1px solid #0a00ff;
+      border-radius: 4px;
+    }
+
+    .searchResultItem .title {
+      color: #ffffff;
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: bold;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+
+<div class="search-bar" id="searchBar">
+  <div class="search-container">
+    <input type="text" id="searchInput" placeholder="Buscar película..." oninput="searchMovies()">
+    <button onclick="searchMovies()">Buscar</button>
+  </div>
+</div>
+
+<!-- === SLIDER AUTOMÁTICO (se llena solo por JS) === -->
+<div class="slider" id="slider">
+  <div class="slider-container" id="sliderContainer"></div>
+</div>
+
+<div class="poster" id="poster">
+  <h4>Estrenos 2026</h4>
+</div>
+
+<div class="scrollmenu" id="movieGallery">
+
+
+
+
+<div class="xplus"
+      data-video="https://mds.storage.yandex.net/rdisk/c19282d808ea60100aabc2fe388d4ddaffa6d452dc11a75eb0540d619466d71e/6ae83ef6/HpWjVnnUuMZL0g2ne_8D3g6KCr6phMoaJL3SNkW19Q8yJbJzuABR7ji_ueKhW_Azq7lP-LJYw9hIUSl656gwEg==?uid=0&filename=Deseo%201080p%20LAT%20id_1668364.mkv&disposition=attachment&hash=khTt4MJUtdldJgLUgKZ2T/4gTazwtNjr5ngg46VBLx4ptrR/pxob68RgzCm4Q512q/J6bpmRyOJonT3VoXnDag%3D%3D&limit=0&content_type=video%2Fx-matroska&owner_uid=2423231026&fsize=4084186113&hid=31e4ad2c1aecbdf37b57342c002157c6&media_type=video&tknv=v3&is_direct_zip_experiment=1&ts=65f464ab52980&s=f29621a766f2025eb43dedcf72bd2c201e0d3052f5cdc8489c9783f0e1ed8e84&pb=U2FsdGVkX1-m9bouVsD2jX2GWwEVr_rKUw_GFQZ7YJKHVsrK4syN9dzxbjA65wnnST0KIW9apHEpQBhQDamukK5NArwbuWxl5JhVcAYl3Y8" 
+      data-title="DESEO"
+     data-synopsis="Lucero, una exitosa abogada, lo tiene todo: una vida lujosa, un marido devoto y dos hijos perfectos. Pero en el fondo esconde una profunda insatisfacción, un vacío que la empuja a buscar riesgo y pasión. Cuando Matías, un joven y atractivo entrenador de natación contratado por su marido, irrumpe en sus vidas, Lucero se ve envuelta en una relación arriesgada y absorbente. "   
+      data-poster="https://i.postimg.cc/cHyfHmYS/Lumii-20261028-141046564.jpg"
+      data-genre=" Romance | Drama | Theiller | Familia"
+      data-language="Latino"
+      data-year="2026"
+      onclick="playVideo(this)">
+      <img src="https://i.postimg.cc/cHyfHmYS/Lumii-20261028-141046564.jpg">
+      <div class="title">Deseo</div>
+    </div>
+
+
+<div class="xplus"
+      data-video="http://192.168.100.46:4445/v.mkv" 
+      data-title="MOSCAS"
+     data-synopsis=" Olga vive una vida estrictamente regulada, sin amistades ni relaciones, en un enorme bloque de pisos. Cuando, por necesidad económica, se ve obligada a alquilar una habitación, un hombre se muda a su casa metiendo a escondidas a su hijo de nueve años en el piso. Para su propia sorpresa, Olga comienza a forjar un vínculo inesperado con el niño. Su mundo, cuidadosamente controlado, comienza a cambiar y estas tres vidas comienzan a entrelazarse. "   
+      data-poster="https://i.postimg.cc/bvxN8H9Q/Lumii-20261028-145311517.jpg"
+      data-genre=" Drama | Comedia | Infancia | Amistad"
+      data-language="Latino"
+      data-year="2026"
+      onclick="playVideo(this)">
+      <img src="https://i.postimg.cc/bvxN8H9Q/Lumii-20261028-145311517.jpg">
+      <div class="title">Moscas</div>
+    </div>
+
+
+
+<div class="xplus"
+      data-video="http://192.168.100.46:4445/v.mkv" 
+      data-title="VERTIGO 2: Punto Muerto"
+     data-synopsis=" Tras perder a su intrépida hermana Shiloh, Jax, profundamente dolida, emprende una peligrosa escalada con Luce, una vieja amiga de Shiloh, para honrar su memoria. Mientras caminan sobre la cuerda floja por los peligrosos tablones del monte Kwan, un aterrador desprendimiento de rocas les deja varados a 1.500 metros de altura. En medio de vértigos, verdades oscuras y giros crueles, Jax debe enfrentarse a sus miedos más profundos para luchar por la supervivencia y el final. "   
+      data-poster="https://i.postimg.cc/QMt0Z03w/Lumii-20261028-144432306.jpg"
+      data-genre=" Suspenso | Drama | Alpinismo | Supervivencia | Secuela"
+      data-language="Latino"
+      data-year="2026"
+      onclick="playVideo(this)">
+      <img src="https://i.postimg.cc/QMt0Z03w/Lumii-20261028-144432306.jpg">
+      <div class="title">Vértigo 2</div>
+    </div>
+
+
+
+
+
+<div class="xplus"
+      data-video="https://objectstorage.us-ashburn-1.oraclecloud.com/n/idvrlfgimket/b/cubostudio/o/peliculas%2Fpelisabr23%2Fcristianas%2FVer%20La%20Resurrecci%C3%B3n%20de%20Cristo%20%282016%29%20Online%20-%20Cuevana%203%20Peliculas%20Online.mp4"
+      data-title=" La Resurrección De Cristo"
+      data-synopsis="Clavio, tribuno militar romano, y su fiel amigo Lucio intentan averiguar qué le sucedió a Jesús tras la crucifixión. Durante su viaje, descubren algunos hechos asombrosos."
+      data-poster="https://i.postimg.cc/MKqtn0jV/images-2025-05-02-T010700-044.jpg"
+      data-genre="  Cristiana | Acción | Misterio "
+      data-language="Latino"
+      data-year="2016"
+      onclick="playVideo(this)">
+      <img src="https://i.postimg.cc/MKqtn0jV/images-2025-05-02-T010700-044.jpg">
+      <div class="title">La Resurrección De Cristo</div>
+    </div>
+   
+   </div>
+  
+  
+  
+
+  
+  
+  
+<div id="videoPlayerWrapper">
+  <div class="video-container" id="contenedorVideo">
+    <video id="videoPlayer" autoplay playsinline preload="auto" fetchpriority="high" x-webkit-airplay="allow"></video>
+    <img class="carga-video" id="gifCarga" src="https://i.postimg.cc/RZdDJBgZ/download-20260910-133406-0000.gif" alt="Cargando...">
+    <button class="boton-pantalla-completa" id="btnPantallaCompleta">
+      <img id="iconoPantallaCompleta" alt="Pantalla Completa">
+    </button>
+    <div class="custom-controls" id="customControls">
+      <button class="control-btn" id="playPauseBtn">
+        <img id="iconoPlayPause" alt="Reproducir/Pausa">
+      </button>
+      <span class="time-text" id="tiempoActual">00:00</span>
+      <div class="progress-bar-container" id="barraProgreso">
+        <div class="progress-bar-fill" id="rellenoProgreso"></div>
+      </div>
+      <span class="time-text" id="tiempoTotal">00:00</span>
+    </div>
+  </div>
+  <div id="videoInfo">
+    <h2 id="movieTitle"></h2>
+    <div class="movie-details-wrapper">
+      <img id="moviePoster" src="" alt="Poster">
+      <div class="movie-text-info">
+        <span id="movieGenreAlt">Género: </span>
+        <span id="movieLanguageAlt">Idioma: </span>
+        <span id="movieYearAlt">Año: </span>
+      </div>
+    </div>
+    <p id="movieSynopsis"></p>
+    <button id="toggleSynopsisBtn" onclick="toggleSynopsis()">Ver más</button>
+  </div>
+</div>
+
+<div id="searchResults">
+  <h2>Resultados de búsqueda</h2>
+  <div class="searchResultContainer" id="searchResultContainer"></div>
+</div>
+
+<script>
+  // =============================================================
+  // === BLOQUE DE CONFIGURACIÓN DE TODOS LOS ICONOS ==============
+  // =============================================================
+  const ICONO_PLAY = "https://i.postimg.cc/7ZVL1N0h/punta-de-flecha-del-boton-de-reproduccion.png";
+  const ICONO_PAUSA = "https://i.postimg.cc/TwyY6MS9/pausa-(1).png";
+  const ICONO_PANTALLA_COMPLETA = "https://i.postimg.cc/zfx1vtWR/pantalla-completa.png";
+  const ICONO_SALIR_PANTALLA = "https://i.postimg.cc/zfx1vtWR/pantalla-completa.png";
+  // =============================================================
+
+  function formatearTiempo(segundosTotales) {
+    if (isNaN(segundosTotales)) return "00:00";
+    const horas = Math.floor(segundosTotales / 3600);
+    const minutos = Math.floor((segundosTotales % 3600) / 60);
+    const segundos = Math.floor(segundosTotales % 60);
+    if (horas > 0) return `${horas.toString().padStart(2, '0')}:${minutos.toString().padStart(2, '0')}:${segundos.toString().padStart(2, '0')}`;
+    return `${minutos.toString().padStart(2, '0')}:${segundos.toString().padStart(2, '0')}`;
+  }
+
+  let temporizadorControles;
+
+  // =============================================================
+  // === FUNCIONES DE PANTALLA COMPLETA Y ORIENTACIÓN =============
+  // =============================================================
+  function soportaFullscreenNativo() {
+    const el = document.getElementById('videoPlayerWrapper');
+    return !!(el && (el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen));
+  }
+
+  async function entrarPantallaCompleta(el) {
+    const video = document.getElementById('videoPlayer');
+
+    if (!soportaFullscreenNativo()) {
+      if (video && typeof video.webkitEnterFullscreen === 'function') {
+        try { video.webkitEnterFullscreen(); } catch (e) {}
+      }
+      return;
+    }
+
+    try {
+      if (el.requestFullscreen) await el.requestFullscreen();
+      else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
+      else if (el.msRequestFullscreen) await el.msRequestFullscreen();
+    } catch (e) {}
+
+    try {
+      if (screen.orientation && screen.orientation.lock) {
+        await screen.orientation.lock('landscape');
+      }
+    } catch (e) {}
+  }
+
+  async function salirPantallaCompleta() {
+    const video = document.getElementById('videoPlayer');
+    try {
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+      else if (document.msExitFullscreen) await document.msExitFullscreen();
+    } catch (e) {}
+
+    try {
+      if (video && video.webkitDisplayingFullscreen && typeof video.webkitExitFullscreen === 'function') {
+        video.webkitExitFullscreen();
+      }
+    } catch (e) {}
+
+    try {
+      if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+    } catch (e) {}
+  }
+
+  function estaEnPantallaCompleta() {
+    const video = document.getElementById('videoPlayer');
+    return !!(
+      document.fullscreenElement ||
+      document.webkitFullscreenElement ||
+      document.msFullscreenElement ||
+      (video && video.webkitDisplayingFullscreen)
+    );
+  }
+
+  function actualizarIconoPantalla() {
+    document.getElementById('iconoPantallaCompleta').src = estaEnPantallaCompleta() ? ICONO_SALIR_PANTALLA : ICONO_PANTALLA_COMPLETA;
+  }
+
+  function obtenerOrientacion() {
+    if (window.screen && window.screen.orientation && window.screen.orientation.type) {
+      return window.screen.orientation.type;
+    }
+    if (typeof window.orientation !== 'undefined') {
+      return (window.orientation === 90 || window.orientation === -90) ? 'landscape' : 'portrait';
+    }
+    return (window.innerWidth > window.innerHeight) ? 'landscape' : 'portrait';
+  }
+
+  function modoSegunOrientacion() {
+    const wrap = document.getElementById('videoPlayerWrapper');
+    if (!wrap || wrap.style.display !== 'flex') return;
+
+    const tipo = obtenerOrientacion();
+    const esHorizontal = tipo.includes('landscape');
+    const enFull = estaEnPantallaCompleta();
+
+    if (esHorizontal && !enFull) {
+      entrarPantallaCompleta(wrap);
+    } else if (!esHorizontal && enFull && !wrap.style.display !== 'flex') {
+      const video = document.getElementById('videoPlayer');
+      const esIOSFull = video && video.webkitDisplayingFullscreen;
+      if (!esIOSFull) salirPantallaCompleta();
+    }
+  }
+
+  window.addEventListener('orientationchange', modoSegunOrientacion);
+  window.addEventListener('resize', modoSegunOrientacion);
+  if (window.screen && window.screen.orientation && window.screen.orientation.addEventListener) {
+    window.screen.orientation.addEventListener('change', modoSegunOrientacion);
+  }
+  document.addEventListener('fullscreenchange', actualizarIconoPantalla);
+  document.addEventListener('webkitfullscreenchange', actualizarIconoPantalla);
+
+  const _vp = document.getElementById('videoPlayer');
+  if (_vp) {
+    _vp.addEventListener('webkitbeginfullscreen', actualizarIconoPantalla);
+    _vp.addEventListener('webkitendfullscreen', actualizarIconoPantalla);
+  }
+  // =============================================================
+
+  let controlesInicializados = false;
+
+  function inicializarControles() {
+    if (controlesInicializados) return;
+    controlesInicializados = true;
+
+    const video = document.getElementById('videoPlayer');
+    const gifCarga = document.getElementById('gifCarga');
+    const controles = document.getElementById('customControls');
+    const btnPlayPause = document.getElementById('playPauseBtn');
+    const icono = document.getElementById('iconoPlayPause');
+    const tiempoActual = document.getElementById('tiempoActual');
+    const tiempoTotal = document.getElementById('tiempoTotal');
+    const barraProgreso = document.getElementById('barraProgreso');
+    const rellenoProgreso = document.getElementById('rellenoProgreso');
+    const contenedorVideo = document.getElementById('contenedorVideo');
+    const btnFull = document.getElementById('btnPantallaCompleta');
+    const wrap = document.getElementById('videoPlayerWrapper');
+
+    icono.src = ICONO_PLAY;
+    document.getElementById('iconoPantallaCompleta').src = ICONO_PANTALLA_COMPLETA;
+
+    function reiniciarContador() {
+      controles.classList.add('visible');
+      btnFull.classList.add('visible');
+      clearTimeout(temporizadorControles);
+      if (!video.paused) {
+        temporizadorControles = setTimeout(() => {
+          controles.classList.remove('visible');
+          btnFull.classList.remove('visible');
+        }, 5000);
+      }
+    }
+
+    function mantenerSiempreVisibles() {
+      controles.classList.add('visible');
+      btnFull.classList.add('visible');
+      clearTimeout(temporizadorControles);
+    }
+
+    btnPlayPause.addEventListener('click', () => {
+      if (video.paused) video.play();
+      else video.pause();
+    });
+
+    video.addEventListener('loadstart', () => { gifCarga.style.display = 'block'; });
+    video.addEventListener('waiting',  () => { gifCarga.style.display = 'block'; });
+    video.addEventListener('playing',  () => { gifCarga.style.display = 'none'; });
+    video.addEventListener('canplay',  () => { gifCarga.style.display = 'none'; });
+
+    video.addEventListener('play', () => {
+      icono.src = ICONO_PAUSA || '';
+      reiniciarContador();
+    });
+
+    video.addEventListener('pause', () => {
+      icono.src = ICONO_PLAY || '';
+      mantenerSiempreVisibles();
+    });
+
+    video.addEventListener('loadedmetadata', () => {
+      tiempoTotal.textContent = formatearTiempo(video.duration);
+      reiniciarContador();
+    });
+
+    video.addEventListener('timeupdate', () => {
+      const porcentaje = (video.currentTime / video.duration) * 100;
+      rellenoProgreso.style.width = `${porcentaje}%`;
+      tiempoActual.textContent = formatearTiempo(video.currentTime);
+    });
+
+    barraProgreso.addEventListener('click', (e) => {
+      const rect = barraProgreso.getBoundingClientRect();
+      const porcentaje = (e.clientX - rect.left) / rect.width;
+      video.currentTime = porcentaje * video.duration;
+      reiniciarContador();
+    });
+
+    contenedorVideo.addEventListener('mousemove', reiniciarContador);
+    contenedorVideo.addEventListener('touchstart', reiniciarContador);
+    contenedorVideo.addEventListener('click', reiniciarContador);
+
+    btnFull.onclick = async () => {
+      if (estaEnPantallaCompleta()) await salirPantallaCompleta();
+      else await entrarPantallaCompleta(wrap);
+      reiniciarContador();
+    };
+  }
+
+  function playVideo(el) {
+    history.pushState({abierto: true}, '');
+    const videoPlayer = document.getElementById('videoPlayer');
+    const gifCarga = document.getElementById('gifCarga');
+    const reproductorFondo = document.getElementById('videoPlayerWrapper');
+
+    gifCarga.style.display = 'block';
+
+    videoPlayer.preload = 'auto';
+    videoPlayer.autoplay = true;
+    videoPlayer.setAttribute('fetchpriority', 'high');
+    videoPlayer.removeAttribute('poster');
+    videoPlayer.src = el.dataset.video;
+    videoPlayer.load();
+    videoPlayer.play().catch(() => {});
+
+    reproductorFondo.style.backgroundImage =
+      `linear-gradient(rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.9)), url('${el.dataset.poster}')`;
+    document.getElementById('movieTitle').textContent        = el.dataset.title;
+    document.getElementById('movieSynopsis').textContent     = el.dataset.synopsis;
+    document.getElementById('moviePoster').src               = el.dataset.poster;
+    document.getElementById('movieGenreAlt').textContent     = 'Género: ' + el.dataset.genre;
+    document.getElementById('movieLanguageAlt').textContent  = 'Idioma: ' + el.dataset.language;
+    document.getElementById('movieYearAlt').textContent      = 'Año: '    + el.dataset.year;
+
+    reproductorFondo.style.display = 'flex';
+    document.getElementById('searchBar').style.display     = 'none';
+    document.getElementById('slider').style.display        = 'none';
+    document.getElementById('poster').style.display        = 'none';
+    document.getElementById('movieGallery').style.display  = 'none';
+    document.getElementById('searchResults').style.display = 'none';
+
+    inicializarControles();
+    setTimeout(modoSegunOrientacion, 300);
+  }
+
+  document.getElementById('videoPlayerWrapper').addEventListener('click', function(e) {
+    if (e.target === this) {
+      history.back();
+    }
+  });
+  window.addEventListener('popstate', function() {
+    if (!history.state?.abierto) {
+      document.getElementById('videoPlayerWrapper').style.display = 'none';
+      document.getElementById('videoPlayer').pause();
+      document.getElementById('videoPlayer').currentTime = 0;
+      salirPantallaCompleta();
+      document.getElementById('searchBar').style.display = 'flex';
+      document.getElementById('slider').style.display = 'block';
+      document.getElementById('poster').style.display = 'flex';
+      document.getElementById('movieGallery').style.display = 'flex';
+    }
+  });
+
+  function searchMovies() {
+    const input = document.getElementById('searchInput').value.toLowerCase().trim();
+    const container = document.getElementById('searchResultContainer');
+    container.innerHTML = '';
+    document.querySelectorAll('.xplus').forEach(item => {
+      if (item.dataset.title.toLowerCase().includes(input) || item.dataset.genre.toLowerCase().includes(input)) {
+        const clone = item.cloneNode(true);
+        clone.onclick = () => playVideo(item);
+        container.appendChild(clone);
+      }
+    });
+    document.getElementById('slider').style.display = 'none';
+    document.getElementById('poster').style.display = 'none';
+    document.getElementById('movieGallery').style.display = 'none';
+    document.getElementById('searchResults').style.display = 'flex';
+  }
+
+  function toggleSynopsis() {
+    const txt = document.getElementById('movieSynopsis');
+    const btn = document.getElementById('toggleSynopsisBtn');
+    txt.style.maxHeight = txt.style.maxHeight ? null : txt.scrollHeight + 'px';
+    btn.textContent = txt.style.maxHeight ? 'Ver menos' : 'Ver más';
+  }
+
+  // =============================================================
+  // === SLIDER AUTOMÁTICO =======================================
+  // =============================================================
+  const SLIDER_CONFIG = {
+    DIAS_ACTUALIZACION: 2,
+    DURACION_SLIDE: 4000,
+    CANT_ESTRENOS: 3,
+    CANT_OTRAS: 3,
+    STORAGE_KEY: 'qterplus_slider_state_v1'
+  };
+
+  function _shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function _detectarSecciones() {
+    const secciones = [];
+    document.querySelectorAll('.poster').forEach(posterEl => {
+      const h4 = posterEl.querySelector('h4');
+      if (!h4) return;
+      const menu = posterEl.nextElementSibling;
+      if (!menu || !menu.classList.contains('scrollmenu')) return;
+      const items = Array.from(menu.querySelectorAll('.xplus'));
+      if (items.length === 0) return;
+      secciones.push({
+        nombre: h4.textContent.trim(),
+        esEstreno: /estren/i.test(h4.textContent),
+        items: items
+      });
+    });
+    return secciones;
+  }
+
+  function _snapshotEstrenos(secciones) {
+    return secciones
+      .filter(s => s.esEstreno)
+      .map(s => s.items.map(i => i.dataset.title).join('|'))
+      .join('||');
+  }
+
+  function _cargarEstado() {
+    try {
+      const raw = localStorage.getItem(SLIDER_CONFIG.STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function _guardarEstado(estado) {
+    try {
+      localStorage.setItem(SLIDER_CONFIG.STORAGE_KEY, JSON.stringify(estado));
+    } catch (e) {}
+  }
+
+  function _recogerOtras(secciones) {
+    const pool = [];
+    secciones.forEach(s => {
+      if (s.esEstreno) return;
+      s.items.forEach(item => {
+        const id = s.nombre + '::' + (item.dataset.title || '');
+        pool.push({ id, item });
+      });
+    });
+    return pool;
+  }
+
+  function _construirSlides() {
+    const secciones = _detectarSecciones();
+    if (secciones.length === 0) return [];
+
+    const estrenos = secciones.filter(s => s.esEstreno);
+    const otras = secciones.filter(s => !s.esEstreno);
+
+    const snapshotActual = _snapshotEstrenos(secciones);
+    const ahora = Date.now();
+    let estado = _cargarEstado();
+
+    const necesitaRefresh =
+      !estado ||
+      !estado.timestamp ||
+      (ahora - estado.timestamp) > SLIDER_CONFIG.DIAS_ACTUALIZACION * 24 * 60 * 60 * 1000 ||
+      estado.estrenosSnapshot !== snapshotActual;
+
+    let estrenosSeleccionados = [];
+    const todosEstrenosItems = [];
+    estrenos.forEach(s => s.items.forEach(it => todosEstrenosItems.push(it)));
+    estrenosSeleccionados = todosEstrenosItems.slice(0, SLIDER_CONFIG.CANT_ESTRENOS);
+
+    const poolOtras = _recogerOtras(secciones);
+    const poolIds = poolOtras.map(p => p.id);
+
+    let colaOtras = (estado && Array.isArray(estado.colaOtras))
+      ? estado.colaOtras.filter(id => poolIds.includes(id))
+      : [];
+
+    const yaMostrados = (estado && Array.isArray(estado.yaMostrados))
+      ? estado.yaMostrados.filter(id => poolIds.includes(id))
+      : [];
+
+    if (necesitaRefresh || colaOtras.length === 0) {
+      let pendientes = poolIds.filter(id => !yaMostrados.includes(id));
+      if (pendientes.length === 0) {
+        yaMostrados.length = 0;
+        pendientes = poolIds.slice();
+      }
+      colaOtras = _shuffle(pendientes);
+    }
+
+    const otrasSeleccionIds = colaOtras.slice(0, SLIDER_CONFIG.CANT_OTRAS);
+    const otrasSeleccion = otrasSeleccionIds
+      .map(id => poolOtras.find(p => p.id === id))
+      .filter(Boolean)
+      .map(p => p.item);
+
+    const restante = colaOtras.slice(SLIDER_CONFIG.CANT_OTRAS);
+    const yaMostradosNuevos = yaMostrados.concat(otrasSeleccionIds);
+
+    _guardarEstado({
+      timestamp: ahora,
+      estrenosSnapshot: snapshotActual,
+      colaOtras: restante,
+      yaMostrados: yaMostradosNuevos
+    });
+
+    return estrenosSeleccionados.concat(otrasSeleccion);
+  }
+
+  function _renderSlider() {
+    const contenedor = document.getElementById('sliderContainer');
+    const items = _construirSlides();
+    contenedor.innerHTML = '';
+
+    items.forEach(item => {
+      const slide = document.createElement('div');
+      slide.className = 'slide';
+
+      const img = document.createElement('img');
+      img.className = 'slide-img';
+      img.src = item.dataset.poster || (item.querySelector('img') ? item.querySelector('img').src : '');
+      img.alt = item.dataset.title || '';
+      slide.appendChild(img);
+
+      const info = document.createElement('div');
+      info.className = 'slide-info';
+
+      // === BOTÓN REPRODUCIR (único que abre el video) ===
+      const btnPlay = document.createElement('button');
+      btnPlay.className = 'slide-play-btn';
+      btnPlay.textContent = 'Reproducir';
+      btnPlay.addEventListener('click', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        playVideo(item);
+      });
+      info.appendChild(btnPlay);
+
+      const h2 = document.createElement('h2');
+      h2.textContent = item.dataset.title || '';
+      info.appendChild(h2);
+
+      const meta = document.createElement('div');
+      meta.className = 'slide-meta';
+
+      const yearSpan = document.createElement('span');
+      yearSpan.textContent = item.dataset.year || '';
+      meta.appendChild(yearSpan);
+
+      const langSpan = document.createElement('span');
+      langSpan.textContent = item.dataset.language || '';
+      meta.appendChild(langSpan);
+
+      const genSpan = document.createElement('span');
+      genSpan.textContent = item.dataset.genre || '';
+      meta.appendChild(genSpan);
+
+      info.appendChild(meta);
+
+      const sin = document.createElement('p');
+      sin.textContent = item.dataset.synopsis || '';
+      info.appendChild(sin);
+
+      slide.appendChild(info);
+
+      contenedor.appendChild(slide);
+    });
+
+    contenedor.style.transition = 'none';
+    contenedor.style.transform = 'translateX(0)';
+    void contenedor.offsetWidth;
+    contenedor.style.transition = 'transform 1s ease';
+
+    if (window._sliderInterval) clearInterval(window._sliderInterval);
+    if (items.length === 0) return;
+
+    let idx = 0;
+    window._sliderInterval = setInterval(() => {
+      idx = (idx + 1) % items.length;
+      contenedor.style.transform = `translateX(-${idx * 100}%)`;
+    }, SLIDER_CONFIG.DURACION_SLIDE);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', _renderSlider);
+  } else {
+    _renderSlider();
+  }
+</script>
+</body>
+</html>
