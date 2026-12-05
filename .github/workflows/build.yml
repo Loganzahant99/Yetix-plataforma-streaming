@@ -1,0 +1,39 @@
+name: Build HTML to APK
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install Cordova
+        run: npm install -g cordova
+
+      - name: Create Cordova App
+        run: |
+          cordova create app com.tuempresa.tuapp MiApp
+          cp -r * app/www/ || true
+          rm -rf app/www/.github app/www/app
+
+      - name: Build APK
+        working-directory: ./app
+        run: |
+          cordova platform add android
+          cordova build android
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MiApp-APK
+          path: app/platforms/android/app/build/outputs/apk/debug/*.apk
